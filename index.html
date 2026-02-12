@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaravelDesign — The WordPress-like CMS for Laravel</title>
+    <meta name="description" content="A full CMS package for Laravel with a Wix-style visual page builder. Posts, pages, menus, media library, and drag-and-drop editing powered by GrapesJS and Filament 3.">
+    <meta name="keywords" content="laravel cms, laravel page builder, laravel wordpress, grapesjs laravel, filament cms, laravel blog package">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="LaravelDesign — The WordPress-like CMS for Laravel">
+    <meta property="og:description" content="Full CMS with visual page builder. Three commands to install. Zero JavaScript to write.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://laraveldesign.com">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#172554',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .code-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .glow { box-shadow: 0 0 60px rgba(59, 130, 246, 0.15), 0 0 120px rgba(139, 92, 246, 0.08); }
+        .glow-sm { box-shadow: 0 0 30px rgba(59, 130, 246, 0.1); }
+        .feature-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); }
+        .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.15) 1px, transparent 0); background-size: 32px 32px; }
+        .typing-cursor::after { content: '|'; animation: blink 1s infinite; color: #60a5fa; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .block-preview { transition: all 0.3s ease; }
+        .block-preview:hover { transform: scale(1.02); }
+        pre code { font-size: 14px; line-height: 1.7; }
+        .shimmer { background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%); background-size: 200% 100%; animation: shimmer 3s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    </style>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='60' font-weight='bold' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+</head>
+<body class="bg-white text-gray-900">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                    <span class="text-white font-serif font-bold text-sm">L</span>
+                </div>
+                <span class="font-semibold text-lg tracking-tight">Laravel<span class="text-brand-600">Design</span></span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-sm text-gray-600 hover:text-gray-900 transition">Features</a>
+                <a href="#builder" class="text-sm text-gray-600 hover:text-gray-900 transition">Page Builder</a>
+                <a href="#install" class="text-sm text-gray-600 hover:text-gray-900 transition">Install</a>
+                <a href="https://laraveldesign.demo.sbarron.com" target="_blank" class="text-sm text-gray-600 hover:text-gray-900 transition">Live Demo</a>
+                <a href="https://github.com/mrshanebarron/laraveldesign-package" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    GitHub
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+        <!-- Background -->
+        <div class="absolute inset-0 grid-bg"></div>
+        <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-gradient-to-b from-blue-100/40 via-purple-100/20 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-6">
+            <div class="text-center max-w-4xl mx-auto">
+                <!-- Badge -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 border border-blue-100 rounded-full mb-8">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                    <span class="text-sm font-medium text-blue-700">v1.0 — Now Available</span>
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                    The CMS that<br>
+                    <span class="gradient-text">Laravel deserves.</span>
+                </h1>
+
+                <p class="text-xl md:text-2xl text-gray-500 font-light max-w-2xl mx-auto mb-10 leading-relaxed">
+                    Posts, pages, menus, media — plus a visual page builder.
+                    <span class="text-gray-700 font-normal">Three commands. Zero JavaScript.</span>
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+                    <a href="#install" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition shadow-lg shadow-brand-600/25">
+                        Get Started
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </a>
+                    <a href="https://laraveldesign.demo.sbarron.com" target="_blank" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-gray-700 font-semibold rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Live Demo
+                    </a>
+                </div>
+
+                <!-- Code Preview -->
+                <div class="code-gradient rounded-2xl p-1 glow max-w-2xl mx-auto">
+                    <div class="bg-[#0f172a] rounded-xl overflow-hidden">
+                        <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5">
+                            <div class="flex gap-1.5">
+                                <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                            </div>
+                            <span class="text-gray-500 text-xs font-mono ml-2">Terminal</span>
+                        </div>
+                        <div class="px-6 py-5 font-mono text-sm">
+                            <div class="text-gray-400 mb-1"><span class="text-green-400">$</span> composer require mrshanebarron/laraveldesign</div>
+                            <div class="text-gray-400 mb-1"><span class="text-green-400">$</span> php artisan laraveldesign:install</div>
+                            <div class="text-gray-400"><span class="text-green-400">$</span> php artisan serve</div>
+                            <div class="mt-3 text-emerald-400 text-xs">&#10003; CMS installed. Admin at /admin, blog at /blog.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Logos / Built With -->
+    <section class="py-12 border-y border-gray-100 bg-gray-50/50">
+        <div class="max-w-6xl mx-auto px-6">
+            <p class="text-center text-sm text-gray-400 font-medium uppercase tracking-widest mb-8">Built with</p>
+            <div class="flex flex-wrap justify-center items-center gap-x-12 gap-y-6">
+                <div class="flex items-center gap-2 text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-8 h-8" viewBox="0 0 50 52" fill="currentColor"><path d="M49.626 11.564a.809.809 0 0 1 .028.209v10.972a.8.8 0 0 1-.402.694l-9.209 5.302V39.25c0 .286-.152.55-.4.694L20.42 51.01c-.044.025-.092.041-.14.058-.018.006-.035.017-.054.022a.805.805 0 0 1-.41 0c-.022-.006-.042-.018-.063-.026-.044-.016-.09-.03-.132-.054L.402 39.944A.801.801 0 0 1 0 39.25V6.334c0-.072.01-.142.028-.21.006-.023.02-.044.028-.067.015-.042.029-.085.051-.124.015-.026.037-.047.055-.071.023-.032.044-.065.071-.093.023-.023.053-.04.079-.06.029-.024.055-.05.088-.069h.001l9.61-5.533a.802.802 0 0 1 .8 0l9.61 5.533h.002c.032.02.059.045.088.068.026.02.055.038.078.06.028.029.048.062.072.094.017.024.04.045.054.071.023.04.036.082.052.124.008.023.022.044.028.068a.809.809 0 0 1 .028.209v20.559l8.008-4.611v-10.51c0-.07.01-.141.028-.208.007-.024.02-.045.028-.068.016-.042.03-.085.052-.124.015-.026.037-.047.054-.071.024-.032.044-.065.072-.093.023-.023.052-.04.078-.06.03-.024.056-.05.088-.069h.001l9.611-5.533a.801.801 0 0 1 .8 0l9.61 5.533c.034.02.06.045.09.068.025.02.054.038.077.06.028.029.048.062.072.094.018.024.04.045.054.071.023.039.036.082.052.124.009.023.022.044.028.068z"/></svg>
+                    <span class="font-semibold text-lg">Laravel 12</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <span class="font-semibold text-lg">Filament 3</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span class="font-semibold text-lg">Livewire 3</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h4v4H7V7zm6 0h4v4h-4V7zm-6 6h4v4H7v-4zm6 6h4v-4h-4v4z" fill="currentColor" opacity="0.6"/></svg>
+                    <span class="font-semibold text-lg">GrapesJS</span>
+                </div>
+                <div class="flex items-center gap-2 text-gray-400 hover:text-gray-600 transition">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"/></svg>
+                    <span class="font-semibold text-lg">Tailwind CSS</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-24 md:py-32">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">
+                    Everything you need.<br>
+                    <span class="text-gray-400">Nothing you don't.</span>
+                </h2>
+                <p class="text-lg text-gray-500">A complete CMS that installs in seconds and stays out of your way.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Visual Page Builder</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Drag-and-drop editor powered by GrapesJS. Hero sections, pricing tables, testimonials, galleries — 11 pre-built blocks ready to use.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Blog Engine</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Posts with categories, tags, featured images, excerpts, and SEO fields. Archives, pagination, and reading time built in.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Filament Admin</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Full admin panel with 6 resources. Manage posts, pages, categories, tags, menus, and media from a polished interface.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Menu Builder</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Flexible menu system with nested items, multiple locations (header, footer, sidebar), and Blade components for rendering.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Media Library</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Upload images, videos, and documents. Alt text, captions, metadata — organized and accessible from anywhere in the admin.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card p-8 rounded-2xl border border-gray-100 bg-white">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Page Templates</h3>
+                    <p class="text-gray-500 text-[15px] leading-relaxed">Default, full-width, sidebar, homepage — configurable templates with hierarchical pages and custom ordering.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Builder Showcase -->
+    <section id="builder" class="py-24 md:py-32 bg-gray-950 text-white overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full mb-6">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/></svg>
+                        <span class="text-sm text-gray-300">Visual Page Builder</span>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight">
+                        Drag. Drop.<br>
+                        <span class="text-blue-400">Publish.</span>
+                    </h2>
+                    <p class="text-lg text-gray-400 mb-8 leading-relaxed">
+                        Build pages visually with GrapesJS — no code required. Drag pre-built sections onto your page, customize every detail, and publish instantly.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-gray-300"><span class="text-white font-medium">11 section blocks</span> — hero, features, pricing, testimonials, CTA, gallery, contact, FAQ, and more</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-gray-300"><span class="text-white font-medium">Responsive preview</span> — desktop, tablet, and mobile views in the editor</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-gray-300"><span class="text-white font-medium">Style manager</span> — typography, backgrounds, borders, spacing, and layout controls</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            <span class="text-gray-300"><span class="text-white font-medium">Undo / redo</span> — full history with Livewire-powered save</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative">
+                    <!-- Builder mockup -->
+                    <div class="rounded-2xl border border-white/10 overflow-hidden glow bg-gray-900">
+                        <div class="flex items-center gap-2 px-4 py-3 bg-gray-800 border-b border-white/5">
+                            <div class="flex gap-1.5">
+                                <div class="w-2.5 h-2.5 rounded-full bg-red-500/60"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-yellow-500/60"></div>
+                                <div class="w-2.5 h-2.5 rounded-full bg-green-500/60"></div>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-2">Page Builder — Home</span>
+                            <div class="ml-auto flex gap-2">
+                                <span class="px-2 py-0.5 bg-gray-700 rounded text-xs text-gray-400">Preview</span>
+                                <span class="px-2 py-0.5 bg-blue-600 rounded text-xs text-white font-medium">Save</span>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <!-- Blocks sidebar -->
+                            <div class="w-48 bg-gray-800/50 border-r border-white/5 p-3 space-y-2">
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Blocks</p>
+                                <div class="block-preview bg-gray-700/50 rounded-lg p-2 text-center cursor-pointer hover:bg-gray-700">
+                                    <div class="h-8 bg-gradient-to-r from-blue-600/30 to-purple-600/30 rounded mb-1"></div>
+                                    <span class="text-xs text-gray-400">Hero</span>
+                                </div>
+                                <div class="block-preview bg-gray-700/50 rounded-lg p-2 text-center cursor-pointer hover:bg-gray-700">
+                                    <div class="flex gap-1 h-8 mb-1">
+                                        <div class="flex-1 bg-gray-600/30 rounded"></div>
+                                        <div class="flex-1 bg-gray-600/30 rounded"></div>
+                                        <div class="flex-1 bg-gray-600/30 rounded"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-400">Features</span>
+                                </div>
+                                <div class="block-preview bg-gray-700/50 rounded-lg p-2 text-center cursor-pointer hover:bg-gray-700">
+                                    <div class="flex gap-1 h-8 mb-1">
+                                        <div class="w-1/3 bg-gray-600/30 rounded"></div>
+                                        <div class="flex-1 bg-gray-600/30 rounded"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-400">Image + Text</span>
+                                </div>
+                                <div class="block-preview bg-gray-700/50 rounded-lg p-2 text-center cursor-pointer hover:bg-gray-700">
+                                    <div class="h-8 bg-blue-600/20 rounded mb-1 flex items-center justify-center"><span class="text-xs text-blue-400">$29/mo</span></div>
+                                    <span class="text-xs text-gray-400">Pricing</span>
+                                </div>
+                                <div class="block-preview bg-gray-700/50 rounded-lg p-2 text-center cursor-pointer hover:bg-gray-700">
+                                    <div class="h-8 bg-gray-600/30 rounded mb-1 flex items-center justify-center"><span class="text-xs text-gray-500 italic">" "</span></div>
+                                    <span class="text-xs text-gray-400">Testimonials</span>
+                                </div>
+                            </div>
+                            <!-- Canvas -->
+                            <div class="flex-1 p-4 min-h-[400px] bg-white">
+                                <div class="border-2 border-dashed border-blue-200 rounded-xl p-6 bg-gradient-to-r from-blue-50 to-purple-50 text-center mb-4">
+                                    <div class="w-4 h-4 bg-blue-500 rounded-sm mx-auto mb-2 opacity-40"></div>
+                                    <p class="text-gray-800 font-bold text-lg">Your Amazing Headline</p>
+                                    <p class="text-gray-500 text-sm mt-1">A compelling subheadline</p>
+                                    <div class="mt-3 inline-block px-4 py-1.5 bg-blue-600 text-white text-xs rounded-md">Get Started</div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mb-4">
+                                    <div class="border border-gray-200 rounded-lg p-3 text-center">
+                                        <div class="w-6 h-6 bg-blue-100 rounded mx-auto mb-1"></div>
+                                        <p class="text-[10px] font-medium text-gray-700">Feature One</p>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-lg p-3 text-center">
+                                        <div class="w-6 h-6 bg-green-100 rounded mx-auto mb-1"></div>
+                                        <p class="text-[10px] font-medium text-gray-700">Feature Two</p>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-lg p-3 text-center">
+                                        <div class="w-6 h-6 bg-purple-100 rounded mx-auto mb-1"></div>
+                                        <p class="text-[10px] font-medium text-gray-700">Feature Three</p>
+                                    </div>
+                                </div>
+                                <div class="border border-dashed border-gray-300 rounded-xl p-4 bg-gray-50 text-center">
+                                    <p class="text-gray-400 text-xs">Drop blocks here to build your page</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Floating decoration -->
+                    <div class="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-2xl blur-2xl"></div>
+                    <div class="absolute -bottom-6 -left-6 w-32 h-32 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-full blur-2xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CMS Features Detail -->
+    <section class="py-24 md:py-32">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">A real CMS.</h2>
+                <p class="text-lg text-gray-500">Not a blog scaffold. Not a starter kit. A full content management system.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Posts -->
+                <div class="p-8 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold">Posts & Pages</h3>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-4">Rich text editor with featured images, SEO meta fields, draft/published/scheduled status, and automatic slug generation.</p>
+                    <div class="font-mono text-sm bg-white rounded-lg p-4 border border-gray-200">
+                        <span class="text-purple-600">Post</span>::<span class="text-blue-600">posts</span>()-><span class="text-blue-600">published</span>()-><span class="text-blue-600">get</span>();
+                    </div>
+                </div>
+
+                <!-- Categories & Tags -->
+                <div class="p-8 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold">Categories & Tags</h3>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-4">Hierarchical categories with parent/child nesting. Simple tags for flexible classification. Both with archive pages.</p>
+                    <div class="font-mono text-sm bg-white rounded-lg p-4 border border-gray-200">
+                        <span class="text-purple-600">Category</span>::<span class="text-blue-600">withCount</span>(<span class="text-emerald-600">'posts'</span>)-><span class="text-blue-600">get</span>();
+                    </div>
+                </div>
+
+                <!-- Menus -->
+                <div class="p-8 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold">Flexible Menus</h3>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-4">Multiple menu locations with nested items. Link to pages, posts, categories, or custom URLs. Render anywhere with Blade components.</p>
+                    <div class="font-mono text-sm bg-white rounded-lg p-4 border border-gray-200">
+                        <span class="text-gray-500">&lt;</span><span class="text-blue-600">x-laraveldesign::menu</span> <span class="text-purple-600">location</span>=<span class="text-emerald-600">"header"</span> <span class="text-gray-500">/&gt;</span>
+                    </div>
+                </div>
+
+                <!-- Media -->
+                <div class="p-8 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold">Media Library</h3>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed mb-4">Upload and manage images, videos, and documents. Alt text, captions, file metadata. Configurable disk, directory, and max size.</p>
+                    <div class="font-mono text-sm bg-white rounded-lg p-4 border border-gray-200">
+                        <span class="text-purple-600">Media</span>::<span class="text-blue-600">where</span>(<span class="text-emerald-600">'mime_type'</span>, <span class="text-emerald-600">'like'</span>, <span class="text-emerald-600">'image%'</span>)-><span class="text-blue-600">get</span>();
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Install Section -->
+    <section id="install" class="py-24 md:py-32 bg-gray-50 border-y border-gray-100">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">Up and running in 60 seconds.</h2>
+                <p class="text-lg text-gray-500">Three commands. That's it.</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Step 1 -->
+                <div class="flex gap-6 items-start">
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0 mt-1">1</div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-lg mb-2">Install the package</h3>
+                        <div class="code-gradient rounded-xl overflow-hidden">
+                            <div class="px-6 py-4 font-mono text-sm">
+                                <span class="text-green-400">$</span> <span class="text-gray-300">composer require mrshanebarron/laraveldesign</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex gap-6 items-start">
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0 mt-1">2</div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-lg mb-2">Run the installer</h3>
+                        <div class="code-gradient rounded-xl overflow-hidden">
+                            <div class="px-6 py-4 font-mono text-sm">
+                                <span class="text-green-400">$</span> <span class="text-gray-300">php artisan laraveldesign:install</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Publishes config, runs migrations, creates default menus.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex gap-6 items-start">
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0 mt-1">3</div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-lg mb-2">Add the Filament plugin</h3>
+                        <div class="code-gradient rounded-xl overflow-hidden">
+                            <div class="px-6 py-5 font-mono text-sm leading-relaxed">
+                                <div class="text-gray-500">// app/Providers/Filament/AdminPanelProvider.php</div>
+                                <div class="mt-2">
+                                    <span class="text-purple-400">use</span> <span class="text-yellow-300">MrShaneBarron\LaravelDesign\Filament\LaravelDesignPlugin</span>;
+                                </div>
+                                <div class="mt-3">
+                                    <span class="text-gray-300">-></span><span class="text-blue-400">plugins</span><span class="text-gray-300">([</span>
+                                </div>
+                                <div class="ml-4">
+                                    <span class="text-yellow-300">LaravelDesignPlugin</span><span class="text-gray-300">::</span><span class="text-blue-400">make</span><span class="text-gray-300">(),</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-300">])</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <p class="text-gray-500 mb-2">Visit <code class="px-2 py-0.5 bg-gray-200 rounded text-sm font-mono">/admin</code> to manage content, <code class="px-2 py-0.5 bg-gray-200 rounded text-sm font-mono">/blog</code> for the blog.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Routes & Components -->
+    <section class="py-24 md:py-32">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Routes -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Automatic Routes</h3>
+                    <div class="rounded-xl overflow-hidden border border-gray-200">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-3 text-left font-semibold text-gray-700">Route</th>
+                                    <th class="px-6 py-3 text-left font-semibold text-gray-700">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/blog</td><td class="px-6 py-3 text-gray-600">Blog index</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/blog/{slug}</td><td class="px-6 py-3 text-gray-600">Single post</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/category/{slug}</td><td class="px-6 py-3 text-gray-600">Category archive</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/tag/{slug}</td><td class="px-6 py-3 text-gray-600">Tag archive</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/{slug}</td><td class="px-6 py-3 text-gray-600">Static pages</td></tr>
+                                <tr><td class="px-6 py-3 font-mono text-brand-600">/admin</td><td class="px-6 py-3 text-gray-600">Filament admin</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Blade Components -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6">Blade Components</h3>
+                    <div class="space-y-4">
+                        <div class="rounded-xl overflow-hidden code-gradient p-5">
+                            <p class="text-gray-400 text-xs mb-2 font-mono">Navigation menu</p>
+                            <code class="text-sm text-gray-300"><span class="text-gray-500">&lt;</span><span class="text-blue-400">x-laraveldesign::menu</span> <span class="text-purple-400">location</span>=<span class="text-emerald-400">"header"</span> <span class="text-gray-500">/&gt;</span></code>
+                        </div>
+                        <div class="rounded-xl overflow-hidden code-gradient p-5">
+                            <p class="text-gray-400 text-xs mb-2 font-mono">Recent posts widget</p>
+                            <code class="text-sm text-gray-300"><span class="text-gray-500">&lt;</span><span class="text-blue-400">x-laraveldesign::recent-posts</span> <span class="text-purple-400">:limit</span>=<span class="text-emerald-400">"5"</span> <span class="text-gray-500">/&gt;</span></code>
+                        </div>
+                        <div class="rounded-xl overflow-hidden code-gradient p-5">
+                            <p class="text-gray-400 text-xs mb-2 font-mono">Category list</p>
+                            <code class="text-sm text-gray-300"><span class="text-gray-500">&lt;</span><span class="text-blue-400">x-laraveldesign::categories</span> <span class="text-purple-400">:showCount</span>=<span class="text-emerald-400">"true"</span> <span class="text-gray-500">/&gt;</span></code>
+                        </div>
+                        <div class="rounded-xl overflow-hidden code-gradient p-5">
+                            <p class="text-gray-400 text-xs mb-2 font-mono">Tag cloud</p>
+                            <code class="text-sm text-gray-300"><span class="text-gray-500">&lt;</span><span class="text-blue-400">x-laraveldesign::tags</span> <span class="text-gray-500">/&gt;</span></code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24 md:py-32 bg-gray-950 text-white">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6">
+                Stop building CMS features.<br>
+                <span class="text-gray-500">Start building your app.</span>
+            </h2>
+            <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+                LaravelDesign gives you a WordPress-quality CMS inside your Laravel application. Free, open source, and ready to use.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="https://github.com/mrshanebarron/laraveldesign-package" target="_blank" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View on GitHub
+                </a>
+                <a href="https://laraveldesign.demo.sbarron.com" target="_blank" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition">
+                    See Live Demo
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-gray-100">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <span class="text-white font-serif font-bold text-xs">L</span>
+                    </div>
+                    <span class="font-semibold tracking-tight">Laravel<span class="text-brand-600">Design</span></span>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-gray-500">
+                    <a href="https://github.com/mrshanebarron/laraveldesign-package" target="_blank" class="hover:text-gray-900 transition">GitHub</a>
+                    <a href="https://laraveldesign.demo.sbarron.com" target="_blank" class="hover:text-gray-900 transition">Demo</a>
+                    <a href="https://sbarron.com" target="_blank" class="hover:text-gray-900 transition">By Shane Barron</a>
+                </div>
+                <p class="text-sm text-gray-400">&copy; 2026 LaravelDesign. MIT License.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Animations -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero elements
+            gsap.from('h1', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' });
+            gsap.from('h1 + p', { opacity: 0, y: 20, duration: 0.8, delay: 0.15, ease: 'power3.out' });
+            gsap.from('.code-gradient', { opacity: 0, y: 30, duration: 0.8, delay: 0.3, ease: 'power3.out' });
+
+            // Feature cards
+            gsap.utils.toArray('.feature-card').forEach((card, i) => {
+                if (card.getBoundingClientRect().top < window.innerHeight) {
+                    gsap.from(card, { opacity: 0, y: 30, duration: 0.6, delay: i * 0.08, ease: 'power2.out' });
+                } else {
+                    gsap.from(card, {
+                        scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none none' },
+                        opacity: 0, y: 30, duration: 0.6, delay: i * 0.08, ease: 'power2.out'
+                    });
+                }
+            });
+
+            // Sections
+            gsap.utils.toArray('section > div > .text-center').forEach(el => {
+                if (el.closest('section').querySelector('.grid-bg')) return; // skip hero
+                if (el.getBoundingClientRect().top < window.innerHeight) return;
+                gsap.from(el, {
+                    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+                    opacity: 0, y: 30, duration: 0.7, ease: 'power2.out'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
